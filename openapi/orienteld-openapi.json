@@ -1,0 +1,307 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OPEN_API - ORIENTELD.COM",
+    "version": "1.0",
+    "description": "The API requires authentication via a \"user\", \"password\" and \"company\" (company id). Reconstructed from the public ReDoc page at https://openapi.orienteld.com/redoc; nested schemas that were collapsed in the source documentation (DriverStatus, VehicleStatus) are approximated and marked accordingly."
+  },
+  "servers": [
+    { "url": "https://openapi.orienteld.com" }
+  ],
+  "tags": [
+    { "name": "Auth" },
+    { "name": "Companies" },
+    { "name": "Drivers" },
+    { "name": "Logs" },
+    { "name": "Vehicles" }
+  ],
+  "paths": {
+    "/api/authentication": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Create access token",
+        "description": "Access token expiration time: 24 hours.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AuthRequest" },
+              "example": { "user": "string", "password": "string", "company": "string" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/AuthResponse" },
+                "example": { "accessToken": "string" }
+              }
+            }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPError" } } } },
+          "422": { "description": "Validation Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } } }
+        }
+      }
+    },
+    "/api/companies/{id}": {
+      "get": {
+        "tags": ["Companies"],
+        "summary": "Get company information",
+        "description": "Get company information.",
+        "security": [{ "HTTPBearer": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "title": "Id" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Company" }, "example": { "id": 0, "name": "string" } } }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPError" } } } },
+          "422": { "description": "Validation Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } } }
+        }
+      }
+    },
+    "/api/drivers": {
+      "get": {
+        "tags": ["Drivers"],
+        "summary": "Get Drivers List",
+        "description": "Get a list of all active drivers.\n\nSupports pagination via `skip` (0-10000, default 0) and `limit` (0-10000).",
+        "security": [{ "HTTPBearer": [] }],
+        "parameters": [
+          { "name": "skip", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 0, "title": "Skip" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "title": "Limit" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DriversListResponse" } } }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPError" } } } },
+          "422": { "description": "Validation Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } } }
+        }
+      }
+    },
+    "/api/drivers/{id}": {
+      "get": {
+        "tags": ["Drivers"],
+        "summary": "Get Driver",
+        "description": "Get details about specific driver by ID.",
+        "security": [{ "HTTPBearer": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "title": "Id" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Driver" } } }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPError" } } } },
+          "422": { "description": "Validation Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } } }
+        }
+      }
+    },
+    "/api/latest_driver_statuses": {
+      "get": {
+        "tags": ["Logs"],
+        "summary": "Latest Drivers Statuses",
+        "description": "Get the latest drivers statuses.\n\nSupports filtering by `driver_id` and pagination via `skip`/`limit`.",
+        "security": [{ "HTTPBearer": [] }],
+        "parameters": [
+          { "name": "driver_id", "in": "query", "required": false, "schema": { "type": "integer", "title": "Driver Id" } },
+          { "name": "skip", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 0, "title": "Skip" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "title": "Limit" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/DriverStatusesListResponse" } } }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPError" } } } },
+          "422": { "description": "Validation Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } } }
+        }
+      }
+    },
+    "/api/latest_vehicle_statuses": {
+      "get": {
+        "tags": ["Logs"],
+        "summary": "Latest Vehicle Statuses",
+        "description": "Get the latest vehicle statuses, including location and trip details, for vehicles with active logs in the last 48 hours.\n\nSupports filtering by `vehicleId` and pagination via `skip`/`limit`.",
+        "security": [{ "HTTPBearer": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "query", "required": false, "schema": { "type": "integer", "title": "Vehicleid" } },
+          { "name": "skip", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 0, "title": "Skip" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "title": "Limit" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VehicleStatusesListResponse" } } }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPError" } } } },
+          "422": { "description": "Validation Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } } }
+        }
+      }
+    },
+    "/api/vehicles": {
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Get All Vehicles",
+        "description": "Get list of vehicles.\n\nSupports pagination via `skip` (0-10000, default 0) and `limit` (0-10000).",
+        "security": [{ "HTTPBearer": [] }],
+        "parameters": [
+          { "name": "skip", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "default": 0, "title": "Skip" } },
+          { "name": "limit", "in": "query", "required": false, "schema": { "type": "integer", "minimum": 0, "maximum": 10000, "title": "Limit" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VehiclesListResponse" } } }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPError" } } } },
+          "422": { "description": "Validation Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } } }
+        }
+      }
+    },
+    "/api/vehicles/{id}": {
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Get Vehicle",
+        "description": "Get details about specific vehicle by ID.",
+        "security": [{ "HTTPBearer": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "title": "Id" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Vehicle" } } }
+          },
+          "400": { "description": "Bad Request", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPError" } } } },
+          "422": { "description": "Validation Error", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HTTPValidationError" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "HTTPBearer": { "type": "http", "scheme": "bearer" }
+    },
+    "schemas": {
+      "AuthRequest": {
+        "type": "object",
+        "title": "AuthRequest",
+        "required": ["user", "password"],
+        "properties": {
+          "user": { "type": "string", "title": "User" },
+          "password": { "type": "string", "title": "Password" },
+          "company": { "type": "string", "title": "Company" }
+        }
+      },
+      "AuthResponse": {
+        "type": "object",
+        "title": "AuthResponse",
+        "properties": {
+          "accessToken": { "type": "string", "title": "Accesstoken" }
+        }
+      },
+      "Company": {
+        "type": "object",
+        "title": "Company",
+        "properties": {
+          "id": { "type": "integer", "title": "Id" },
+          "name": { "type": "string", "title": "Name" }
+        }
+      },
+      "Driver": {
+        "type": "object",
+        "title": "Driver",
+        "properties": {
+          "id": { "type": "integer", "title": "Id" },
+          "username": { "type": "string", "title": "Username" },
+          "first_name": { "type": "string", "title": "First Name" },
+          "last_name": { "type": "string", "title": "Last Name" },
+          "company_id": { "type": "integer", "title": "Company Id" }
+        }
+      },
+      "DriversListResponse": {
+        "type": "object",
+        "title": "DriversListResponse",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/Driver" } }
+        }
+      },
+      "DriverStatus": {
+        "type": "object",
+        "title": "DriverStatus",
+        "description": "Structure collapsed in the source ReDoc page; fields are not confirmed. Treat as an opaque object until verified against a live response.",
+        "additionalProperties": true
+      },
+      "DriverStatusesListResponse": {
+        "type": "object",
+        "title": "DriverStatusesListResponse",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/DriverStatus" } }
+        }
+      },
+      "Vehicle": {
+        "type": "object",
+        "title": "Vehicle",
+        "properties": {
+          "_id": { "type": "integer", "title": "Id" },
+          "name": { "type": "string", "title": "Name" },
+          "vin": { "type": "string", "title": "Vin" },
+          "active": { "type": "boolean", "title": "Active" },
+          "company_id": { "type": "integer", "title": "Company Id" }
+        }
+      },
+      "VehiclesListResponse": {
+        "type": "object",
+        "title": "VehiclesListResponse",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/Vehicle" } }
+        }
+      },
+      "VehicleStatus": {
+        "type": "object",
+        "title": "VehicleStatus",
+        "description": "Structure collapsed in the source ReDoc page; described as including location and trip details, but fields are not confirmed. Treat as an opaque object until verified against a live response.",
+        "additionalProperties": true
+      },
+      "VehicleStatusesListResponse": {
+        "type": "object",
+        "title": "VehicleStatusesListResponse",
+        "properties": {
+          "data": { "type": "array", "items": { "$ref": "#/components/schemas/VehicleStatus" } }
+        }
+      },
+      "HTTPError": {
+        "type": "object",
+        "title": "HTTPError",
+        "description": "Assumed shape for 400 responses (not detailed in the source docs); FastAPI's default HTTPException body.",
+        "properties": {
+          "detail": { "title": "Detail" }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "title": "ValidationError",
+        "required": ["loc", "msg", "type"],
+        "properties": {
+          "loc": { "type": "array", "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] }, "title": "Location" },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" }
+        }
+      },
+      "HTTPValidationError": {
+        "type": "object",
+        "title": "HTTPValidationError",
+        "properties": {
+          "detail": { "type": "array", "items": { "$ref": "#/components/schemas/ValidationError" }, "title": "Detail" }
+        }
+      }
+    }
+  }
+}
